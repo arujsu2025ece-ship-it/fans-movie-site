@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fan Site — Example Movie/Game</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel:#0f1724;
+    --accent:#dcb04b;
+    --muted:#a9b0c0;
+    --glass: rgba(255,255,255,0.03);
+    --container-max:1100px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:
+    radial-gradient(1200px 600px at 10% 10%, rgba(220,176,75,0.06), transparent 10%),
+    radial-gradient(900px 400px at 90% 90%, rgba(150,120,40,0.03), transparent 10%),
+    var(--bg);
+    color:#eaf0ff;
+    font-family: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    padding:20px;
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    max-width:var(--container-max);
+    margin:0 auto;
+  }
+
+  .logo{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo .mark{
+    width:56px;height:56px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),#ffdd7a);
+    display:flex;align-items:center;justify-content:center;color:#111;font-weight:800;
+    font-family:"Playfair Display", serif;font-size:20px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.6);
+  }
+  nav a{
+    color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;
+  }
+  nav a.active, nav a:hover{color:#fff;background:var(--glass)}
+
+  main.wrapper{
+    max-width:var(--container-max);
+    margin:28px auto;
+    padding:28px;
+    position:relative;
+    /* The themed decorative border using SVG as border-image */
+    border:24px solid transparent;
+    border-image: url('data:image/svg+xml;utf8,\
+      <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">\
+        <defs>\
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">\
+            <stop offset="0" stop-color="%23dcb04b" stop-opacity="0.95"/>\
+            <stop offset="1" stop-color="%230f1724" stop-opacity="0.9"/>\
+          </linearGradient>\
+        </defs>\
+        <rect x="0" y="0" width="100%" height="100%" fill="none" stroke="url(%23g)" stroke-width="12" rx="12" ry="12"/>\
+        <g fill="none" stroke="url(%23g)" stroke-width="2" opacity="0.7">\
+          <path d="M10 40 Q40 10 80 40" />\
+          <path d="M120 160 Q160 130 190 160" />\
+        </g>\
+      </svg>') 24 round;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)),
+      linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    border-radius:12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    min-height:360px;
+  }
+
+  /* page container */
+  .page {
+    display:none;
+    gap:24px;
+  }
+  .page.active{display:block}
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:24px;
+    align-items:start;
+  }
+
+  /* summary content */
+  .summary h1{
+    margin:0 0 8px 0;
+    font-family:"Playfair Display", serif;
+    font-size:34px;
+    letter-spacing:0.4px;
+  }
+  .summary p{color:var(--muted);line-height:1.55}
+
+  /* characters list (left) and detail card (right) */
+  .characters-list{
+    display:grid;
+    gap:14px;
+  }
+  .char-card{
+    display:flex;
+    gap:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    padding:12px;border-radius:10px;align-items:center;
+  }
+  .char-card img{
+    width:84px;height:84px;object-fit:cover;border-radius:8px;flex-shrink:0;
+    box-shadow:0 6px 18px rgba(0,0,0,0.6);
+  }
+  .char-card .meta h3{margin:0;font-size:16px}
+  .char-card .meta p{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+
+  /* right panel: selected character - the image will have absolute positioned details overlay */
+  .char-detail{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    padding:14px;border-radius:10px;position:relative;overflow:hidden;
+  }
+  .char-detail .art-wrap{
+    position:relative;
+    height:320px;
+    border-radius:8px;
+    overflow:hidden;
+    background:linear-gradient(180deg,#0b1220, #07101a);
+  }
+  .char-detail img.hero{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transform:scale(1.02);
+  }
+
+  /* ABSOLUTE positioned details on top of the image (as requested) */
+  .char-detail .badge{
+    position:absolute;
+    left:16px;
+    top:16px;
+    background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(6px);
+    padding:8px 12px;border-radius:999px;font-weight:700;
+    font-size:13px;color:#fff;border:1px solid rgba(255,255,255,0.06);
+  }
+  .char-detail .stats{
+    position:absolute;
+    right:16px;
+    bottom:18px;
+    display:flex;
+    gap:10px;
+    font-size:13px;
+  }
+  .char-detail .stats .stat{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.03));
+    padding:10px;border-radius:8px;
+    min-width:72px;text-align:center;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+
+  .char-detail .info{
+    margin-top:14px;
+  }
+  .char-detail h2{margin:8px 0 6px 0}
+  .char-detail p{color:var(--muted)}
+
+  footer{
+    color:var(--muted);
+    padding:20px;
+    text-align:center;
+    font-size:13px;
+  }
+
+  /* small screens */
+  @media (max-width:940px){
+    .grid{grid-template-columns: 1fr; }
+    header{padding:12px}
+    .char-detail .art-wrap{height:260px}
+    .logo .mark{width:48px;height:48px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="false">
+    <div class="mark" aria-hidden="true">FS</div>
+    <div>
+      <div style="font-weight:700">FanSite: The Example Saga</div>
+      <div style="font-size:12px;color:var(--muted)">A small fan-made compendium</div>
+    </div>
+  </div>
+
+  <nav aria-label="Primary">
+    <a href="#summary" data-route="summary" class="active">Summary</a>
+    <a href="#characters" data-route="characters">Characters</a>
+    <a href="#lore" data-route="lore">Lore / Backstory</a>
+  </nav>
+</header>
+
+<main class="wrapper" role="main" aria-live="polite">
+  <!-- SUMMARY PAGE -->
+  <section id="summary" class="page active" data-page="summary">
+    <div class="summary">
+      <h1>The Example Saga — Short Summary</h1>
+      <p>
+        In a fractured world of shifting alliances, the Example Saga follows a ragtag group of survivors who
+        uncover an ancient artifact that can reshape reality. Tension between empire and rebels escalates,
+        causing characters to make impossible choices. This fan-site collects summaries, character dossiers,
+        and deep lore to help fans explore the world in more detail.
+      </p>
+
+      <div style="margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <article style="padding:12px;background:var(--glass);border-radius:8px">
+          <h3 style="margin:0 0 6px 0">Key Themes</h3>
+          <ul style="margin:0;color:var(--muted);padding-left:18px">
+            <li>Betrayal & Redemption</li>
+            <li>Tech vs Magic Tension</li>
+            <li>Identity and Memory</li>
+          </ul>
+        </article>
+
+        <article style="padding:12px;background:var(--glass);border-radius:8px">
+          <h3 style="margin:0 0 6px 0">Recommended Watch/Play Order</h3>
+          <ol style="margin:0;color:var(--muted);padding-left:18px">
+            <li>Prologue Short</li>
+            <li>Main Campaign / Film</li>
+            <li>Expansion / Director's Cut</li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS PAGE -->
+  <section id="characters" class="page" data-page="characters">
+    <div class="grid">
+      <!-- left: list -->
+      <div>
+        <h2 style="margin-top:0;font-family:'Playfair Display',serif">Characters</h2>
+        <div class="characters-list" id="charactersList" aria-live="polite">
+          <!-- character cards; these are clickable to show details -->
+          <div class="char-card" data-id="1" tabindex="0" role="button" aria-pressed="false">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd" alt="Character A portrait">
+            <div class="meta">
+              <h3>Rowan Vex</h3>
+              <p>Reluctant leader | Scarred past</p>
+            </div>
+          </div>
+
+          <div class="char-card" data-id="2" tabindex="0" role="button" aria-pressed="false">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3&s=efgh" alt="Character B portrait">
+            <div class="meta">
+              <h3>Lyra Quinn</h3>
+              <p>Artifact guardian | Cipher</p>
+            </div>
+          </div>
+
+          <div class="char-card" data-id="3" tabindex="0" role="button" aria-pressed="false">
+            <img src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3&s=ijkl" alt="Character C portrait">
+            <div class="meta">
+              <h3>Garr Kellan</h3>
+              <p>Ex-commander | Tactical genius</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: detail view -->
+      <aside class="char-detail" id="charDetail" aria-live="polite" aria-label="Character detail">
+        <div class="art-wrap">
+          <img class="hero" id="detailImage" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd" alt="Selected character art">
+          <!-- ABSOLUTE POSITIONED DETAILS (position: absolute used) -->
+          <div class="badge" id="roleBadge">Leader</div>
+          <div class="stats" id="statsGroup" aria-hidden="false">
+            <div class="stat"><div style="font-weight:700">STR</div><div style="font-size:13px;color:var(--muted)">8/10</div></div>
+            <div class="stat"><div style="font-weight:700">INT</div><div style="font-size:13px;color:var(--muted)">7/10</div></div>
+            <div class="stat"><div style="font-weight:700">CHA</div><div style="font-size:13px;color:var(--muted)">9/10</div></div>
+          </div>
+        </div>
+
+        <div class="info">
+          <h2 id="detailName">Rowan Vex</h2>
+          <p id="detailText">Rowan rose from the ash of a fallen city. With a burned left hand and a vow to right past wrongs, Rowan leads with quiet determination. Their connection to the artifact is ambiguous, but it fuels their uneasy bond with Lyra.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LORE / BACKSTORY PAGE -->
+  <section id="lore" class="page" data-page="lore">
+    <h2 style="font-family:'Playfair Display',serif">Lore & Backstory</h2>
+    <p style="color:var(--muted)">Below are a few important entries from the world timeline and in-universe notes.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
+      <article style="padding:12px;background:var(--glass);border-radius:8px">
+        <h3 style="margin:0 0 6px 0">The Sundering</h3>
+        <p style="margin:0;color:var(--muted)">A cataclysmic event that split the continents and altered how magic and technology interact.</p>
+      </article>
+
+      <article style="padding:12px;background:var(--glass);border-radius:8px">
+        <h3 style="margin:0 0 6px 0">The Order of Meridian</h3>
+        <p style="margin:0;color:var(--muted)">A secret guild that studied the artifacts and tried to contain their power.</p>
+      </article>
+
+      <article style="padding:12px;background:var(--glass);border-radius:8px">
+        <h3 style="margin:0 0 6px 0">Codex of Echoes</h3>
+        <p style="margin:0;color:var(--muted)">An ancient manuscript hinting at how memories can be rewritten by the artifact.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © FanSite — This is fan content and not affiliated with any official property.
+</footer>
+
+<script>
+  // Simple router (hash-based)
+  const navLinks = document.querySelectorAll('nav a');
+  const pages = document.querySelectorAll('.page');
+
+  function setActiveRoute(route) {
+    pages.forEach(p => p.classList.toggle('active', p.dataset.page === route));
+    navLinks.forEach(a => a.classList.toggle('active', a.dataset.route === route));
+    // update focus for accessibility
+    const active = document.querySelector('.page.active');
+    if(active) active.setAttribute('tabindex','-1');
+  }
+
+  function onHashChange(){
+    const route = (location.hash.replace('#','') || 'summary');
+    setActiveRoute(route);
+  }
+
+  window.addEventListener('hashchange', onHashChange);
+  onHashChange();
+
+  // Character selection logic (populates right panel)
+  const characters = [
+    {
+      id: '1',
+      name: 'Rowan Vex',
+      role: 'Leader',
+      img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd',
+      text: 'Rowan rose from the ash of a fallen city. With a burned left hand and a vow to right past wrongs, Rowan leads with quiet determination. Their connection to the artifact is ambiguous, but it fuels their uneasy bond with Lyra.',
+      stats: { str: '8/10', int: '7/10', cha: '9/10' }
+    },
+    {
+      id: '2',
+      name: 'Lyra Quinn',
+      role: 'Artifact Guardian',
+      img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=efgh',
+      text: 'Lyra protects the artifact and understands its language. Her motives are layered: protector, scholar, possible betrayer.',
+      stats: { str: '5/10', int: '10/10', cha: '7/10' }
+    },
+    {
+      id: '3',
+      name: 'Garr Kellan',
+      role: 'Tactician',
+      img: 'https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=ijkl',
+      text: 'Garr served in the imperial command before defecting. He seeks atonement through strategy and sacrifice.',
+      stats: { str: '9/10', int: '8/10', cha: '6/10' }
+    }
+  ];
+
+  function showCharacter(id){
+    const c = characters.find(x => x.id === id);
+    if(!c) return;
+    document.getElementById('detailImage').src = c.img;
+    document.getElementById('detailImage').alt = c.name + ' artwork';
+    document.getElementById('roleBadge').textContent = c.role;
+    document.getElementById('detailName').textContent = c.name;
+    document.getElementById('detailText').textContent = c.text;
+    const stats = document.querySelectorAll('#charDetail .stat');
+    // update stat boxes
+    stats[0].querySelector('div:last-child').textContent = c.stats.str;
+    stats[1].querySelector('div:last-child').textContent = c.stats.int;
+    stats[2].querySelector('div:last-child').textContent = c.stats.cha;
+    // mark selected
+    document.querySelectorAll('.char-card').forEach(card => {
+      card.setAttribute('aria-pressed', card.dataset.id === id ? 'true' : 'false');
+      card.style.outline = card.dataset.id === id ? '2px solid rgba(220,176,75,0.18)' : 'none';
+    });
+  }
+
+  // Wire up clicks and keyboard activation
+  document.querySelectorAll('.char-card').forEach(card => {
+    card.addEventListener('click', () => showCharacter(card.dataset.id));
+    card.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCharacter(card.dataset.id); } });
+  });
+
+  // initialize first character
+  showCharacter('1');
+</script>
+</body>
+</html>
